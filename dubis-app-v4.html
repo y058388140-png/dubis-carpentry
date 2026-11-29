@@ -70,8 +70,11 @@ async function loadCategories(){
  let snap=await getDocs(collection(cloud,'categories'));
  if(currentRole==='admin'){
   const existing=new Set(snap.docs.map(d=>d.id));
-  for(const c of defaultCats)if(!existing.has(c.id))await setDoc(doc(cloud,'categories',c.id),c);
-  snap=await getDocs(collection(cloud,'categories'));
+  const missing=defaultCats.filter(c=>!existing.has(c.id));
+  if(missing.length){
+   await Promise.all(missing.map(c=>setDoc(doc(cloud,'categories',c.id),c)));
+   snap=await getDocs(collection(cloud,'categories'));
+  }
  }
  const unique=new Map();
  for(const d of snap.docs){const data=d.data(),effectiveId=data.id||d.id,item={...data,id:effectiveId,_canonical:d.id===effectiveId};const old=unique.get(effectiveId);if(!old||item._canonical)unique.set(effectiveId,item)}
@@ -79,7 +82,7 @@ async function loadCategories(){
  if(!cats.length)cats=[...defaultCats];
  try{localStorage.setItem('dubis-categories',JSON.stringify(cats))}catch(e){}
 }
-async function renderCategories(){
+async function renderCategories(refresh=true){
  categories.innerHTML='';
  const jobs=cats.map(c=>{
   const defaultPosition=defaultCats.find(x=>x.id===c.id)?.coverPosition,b=document.createElement('button');
@@ -87,7 +90,7 @@ async function renderCategories(){
   let cached=null;try{cached=JSON.parse(localStorage.getItem('dubis-cat-'+c.id)||'null')}catch(e){}
   if(cached?.thumb){b.style.backgroundImage=`url("${cached.thumb}")`;b.style.backgroundSize='cover';b.style.backgroundPosition='center'}else if(Number.isInteger(defaultPosition)){b.style.backgroundImage='url("./category-covers.jpg")';b.style.backgroundSize='700% 100%';b.style.backgroundPosition=`${defaultPosition*100/6}% center`}else b.style.backgroundImage='linear-gradient(135deg,#7650ad,#62c4c0)';
   b.innerHTML=`<strong>${c.name}<span class="count">${cached?.count>=0?(cached.count?cached.count+' תמונות':'עדיין אין תמונות'):'טוען…'}</span></strong>`;b.onclick=()=>openCategory(c);categories.appendChild(b);
-  if(cached?.savedAt&&Date.now()-cached.savedAt<600000)return Promise.resolve();
+  if(!refresh||(cached?.savedAt&&Date.now()-cached.savedAt<600000))return Promise.resolve();
   return (async()=>{try{const q=query(collection(cloud,'photos'),where('category','==',c.id)),[countSnap,coverSnap]=await Promise.all([getCountFromServer(q),getDocs(query(collection(cloud,'photos'),where('category','==',c.id),limit(1)))]),n=countSnap.data().count,cover=coverSnap.docs[0]?.data();b.querySelector('.count').textContent=n?n+' תמונות':'עדיין אין תמונות';const saved={count:n,thumb:cached?.thumb||'',savedAt:Date.now()};if(cover?.imageData){saved.thumb=await makeThumb(cover.imageData);b.style.backgroundImage=`url("${saved.thumb}")`;b.style.backgroundSize='cover';b.style.backgroundPosition='center'}localStorage.setItem('dubis-cat-'+c.id,JSON.stringify(saved))}catch(e){if(!cached)b.querySelector('.count').textContent='לחץ לצפייה'}})();
  });
  await Promise.allSettled(jobs);
@@ -96,15 +99,85 @@ function openCategory(c){current=c;galleryTitle.textContent=c.name;show('gallery
 async function makeThumb(source){return new Promise(resolve=>{const img=new Image();img.onload=()=>{const size=360,r=Math.min(size/img.width,size/img.height),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement('canvas');c.width=size;c.height=size;const x=c.getContext('2d');x.fillStyle='#ddd';x.fillRect(0,0,size,size);x.drawImage(img,(size-w)/2,(size-h)/2,w,h);resolve(c.toDataURL('image/jpeg',.55))};img.onerror=()=>resolve('');img.src=source})}
 async function getPhotos(cat,cacheOnly=false){const q=query(collection(cloud,'photos'),where('category','==',cat)),snap=cacheOnly?await getDocsFromCache(q):await getDocs(q);return snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.imageData).sort((a,b)=>(b.created||0)-(a.created||0))}
 function paintGallery(items){gallery.innerHTML='';if(!items.length){gallery.innerHTML='<div class="empty"><div style="font-size:48px">📷</div><h3>עוד אין תמונות בקטגוריה</h3><p>לחצו למטה על „הוספת תמונות”</p></div>';return}items.forEach((p,i)=>{const box=document.createElement('div');box.className='photo'+(selectedPhotos.has(p.id)?' selected':'');box.innerHTML=`<img src="${p.imageData}" loading="lazy" decoding="async" alt="${p.title||''}"><span>${p.title||''}</span>${selectionMode?`<button class="photo-select">${selectedPhotos.has(p.id)?'✓':''}</button>`:(currentRole!=='viewer'?'<button class="photo-edit">✎</button>':'')}`;const choose=()=>selectionMode?toggleSelected(p,box):openViewer(items,i);box.querySelector('img').onclick=choose;box.querySelector('span').onclick=choose;box.querySelector('.photo-select')?.addEventListener('click',e=>{e.stopPropagation();toggleSelected(p,box)});box.querySelector('.photo-edit')?.addEventListener('click',()=>openEdit(p));gallery.appendChild(box)})}
-async function renderGallery(){const catId=current.id;let shown=false,cached=galleryMemory.get(catId);if(cached){paintGallery(cached);shown=true}else try{cached=await getPhotos(catId,true);if(cached.length){galleryMemory.set(catId,cached);paintGallery(cached);shown=true}}catch(e){}if(!shown)gallery.innerHTML='<div class="empty">טוען תמונות…</div>';try{const items=await getPhotos(catId);galleryMemory.set(catId,items);if(current?.id===catId)paintGallery(items)}catch(e){if(!shown)gallery.innerHTML='<div class="empty">לא ניתן לטעון תמונות. נסה לרענן.</div>'}}
+let galleryRequest=0;
+async function renderGallery(){
+ const catId=current.id,request=++galleryRequest;
+ const isCurrent=()=>request===galleryRequest&&current?.id===catId&&galleryScreen.classList.contains('active');
+ let shown=galleryMemory.get(catId);
+ if(shown)paintGallery(shown);
+ else gallery.innerHTML='<div class="empty">טוען תמונות…</div>';
+ // Start the network request while reading the local cache.
+ const fresh=getPhotos(catId).then(items=>({items}),()=>({items:null}));
+ if(!shown){
+  const cached=await getPhotos(catId,true).catch(()=>[]);
+  if(!isCurrent())return;
+  if(cached.length){
+   shown=cached;
+   galleryMemory.set(catId,cached);
+   paintGallery(cached);
+  }
+ }
+ const {items}=await fresh;
+ if(!isCurrent())return;
+ if(!items){
+  if(!shown)gallery.innerHTML='<div class="empty">לא ניתן לטעון תמונות. נסה לרענן.</div>';
+  return;
+ }
+ galleryMemory.set(catId,items);
+ if(!shown||shown.length!==items.length||items.some((item,i)=>
+  item.id!==shown[i].id||item.title!==shown[i].title||item.imageData!==shown[i].imageData
+ ))paintGallery(items);
+}
+function repaintForSelection(){
+ const items=galleryMemory.get(current?.id);
+ if(items&&galleryScreen.classList.contains('active'))paintGallery(items);
+}
 function updateSelectionUI(){shareBar.hidden=!selectionMode;shareCount.textContent=selectedPhotos.size+' תמונות נבחרו';selectPhotosBtn.textContent=selectionMode?'סיום בחירה':'בחירת תמונות';document.querySelector('.upload').style.display=selectionMode||currentRole==='viewer'?'none':'block'}
 function toggleSelected(p,box){if(!selectedPhotos.has(p.id)&&selectedPhotos.size>=20)return alert('אפשר לבחור עד 20 תמונות בכל שליחה.');if(selectedPhotos.has(p.id))selectedPhotos.delete(p.id);else selectedPhotos.set(p.id,p);box.classList.toggle('selected',selectedPhotos.has(p.id));const mark=box.querySelector('.photo-select');if(mark)mark.textContent=selectedPhotos.has(p.id)?'✓':'';updateSelectionUI()}
-selectPhotosBtn.onclick=()=>{selectionMode=!selectionMode;if(!selectionMode)selectedPhotos.clear();updateSelectionUI();renderGallery()};
-cancelSelection.onclick=()=>{selectionMode=false;selectedPhotos.clear();updateSelectionUI();if(galleryScreen.classList.contains('active'))renderGallery()};
+selectPhotosBtn.onclick=()=>{selectionMode=!selectionMode;if(!selectionMode)selectedPhotos.clear();updateSelectionUI();repaintForSelection()};
+cancelSelection.onclick=()=>{selectionMode=false;selectedPhotos.clear();updateSelectionUI();repaintForSelection()};
 function safeFileName(name,index){return ((name||'תמונה-'+(index+1)).replace(/[\\/:*?"<>|]/g,'-').trim()||'תמונה-'+(index+1))+'.jpg'}
 shareSelected.onclick=async()=>{if(!selectedPhotos.size)return alert('בחר לפחות תמונה אחת.');const old=shareSelected.textContent;shareSelected.disabled=true;shareSelected.textContent='מכין…';try{const files=[];let i=0;for(const p of selectedPhotos.values()){const blob=await (await fetch(p.imageData)).blob();files.push(new File([blob],safeFileName(p.title,i++),{type:'image/jpeg'}))}if(navigator.share&&(!navigator.canShare||navigator.canShare({files})))await navigator.share({title:'תמונות עבודות נגרות',text:'דובי׳ס נגרות אישית',files});else{files.forEach((file,n)=>{setTimeout(()=>{const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},n*250)});alert('המכשיר אינו תומך בשיתוף ישיר. התמונות הורדו ואפשר לצרף אותן להודעה.')} }catch(e){if(e.name!=='AbortError')alert('לא ניתן לשתף את התמונות במכשיר הזה. נסה לבחור פחות תמונות.')}finally{shareSelected.disabled=false;shareSelected.textContent=old}};
-function compress(file){return new Promise((ok,bad)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let w=img.width,h=img.height,max=1100;if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.68))};img.onerror=bad;img.src=url})}
-fileInput.onchange=async e=>{if(!currentUser||currentRole==='viewer')return;document.getElementById('saving').classList.add('open');try{for(const f of e.target.files){const suggested=f.name.replace(/\.[^.]+$/,'');const title=prompt('מה שם התמונה?',suggested);if(title===null)continue;const imageData=await compress(f);if(imageData.length>900000)throw new Error('large');await addDoc(collection(cloud,'photos'),{category:current.id,title:title.trim()||suggested,imageData,created:Date.now(),createdAt:serverTimestamp(),owner:currentUser.email})}galleryMemory.delete(current.id);localStorage.removeItem('dubis-cat-'+current.id);await renderGallery();renderCategories()}catch(err){alert('אחת התמונות גדולה מדי או שלא ניתן לשמור אותה. נסה תמונה אחרת.')}finally{e.target.value='';document.getElementById('saving').classList.remove('open')}};
+function compress(file){return new Promise((ok,bad)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let w=img.width,h=img.height,max=1100;if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.68))};img.onerror=()=>{URL.revokeObjectURL(url);bad(new Error("image decode failed"))};img.src=url})}
+fileInput.onchange=async e=>{
+ const files=Array.from(e.target.files);
+ e.target.value='';
+ if(!files.length||!current||!currentUser||currentRole==='viewer')return;
+ const category=current.id,owner=currentUser.email;
+ const suggested=files[0].name.replace(/\.[^.]+$/,'');
+ const entered=prompt(files.length===1?'מה שם התמונה?':'שם משותף ל־'+files.length+' התמונות',suggested);
+ if(entered===null)return;
+ const title=entered.trim()||suggested;
+ const saving=byId('saving');
+ saving.classList.add('open');
+ fileInput.disabled=true;
+ let saved=0;
+ try{
+  for(const file of files){
+   try{
+    const imageData=await compress(file);
+    if(imageData.length>900000)throw new Error('large');
+    await addDoc(collection(cloud,'photos'),{
+     category,title,imageData,created:Date.now(),createdAt:serverTimestamp(),owner
+    });
+    saved++;
+   }catch(error){
+    console.warn('Photo upload failed',error);
+   }
+  }
+  if(saved){
+   galleryMemory.delete(category);
+   localStorage.removeItem('dubis-cat-'+category);
+   if(current?.id===category&&galleryScreen.classList.contains('active'))await renderGallery();
+   renderCategories();
+  }
+  if(saved<files.length)alert('נשמרו '+saved+' מתוך '+files.length+' תמונות. יש לבחור שוב את התמונות שלא נשמרו.');
+ }finally{
+  fileInput.disabled=false;
+  saving.classList.remove('open');
+ }
+};
+
 function applyViewerTransform(){viewerImg.style.transform=`translate3d(${viewerX}px,${viewerY}px,0) scale(${viewerScale})`;viewer.classList.toggle('zoomed',viewerScale>1.01)}
 function resetViewerZoom(){viewerScale=1;viewerX=0;viewerY=0;viewerDragging=false;viewerPinching=false;applyViewerTransform()}
 function openViewer(items,index=0){viewerItems=items;viewerIndex=index;resetViewerZoom();showViewerPhoto();viewer.classList.add('open')}
@@ -131,6 +204,6 @@ manageCategoriesBtn.onclick=async()=>{mainMenu.classList.remove('open');await lo
 function renderCategoryManager(){categoryList.innerHTML=cats.map((c,i)=>`<div class="category-row"><span>${c.name}</span><button data-action="up" data-id="${c.id}" ${i===0?'disabled':''}>↑</button><button data-action="down" data-id="${c.id}" ${i===cats.length-1?'disabled':''}>↓</button><button data-action="rename" data-id="${c.id}">שינוי שם</button><button data-action="delete" data-id="${c.id}">מחיקה</button></div>`).join('');categoryList.querySelectorAll('button').forEach(b=>b.onclick=()=>categoryAction(b.dataset.action,b.dataset.id))}
 async function categoryAction(action,id){const i=cats.findIndex(c=>c.id===id),c=cats[i];if(action==='rename'){const name=prompt('שם הקטגוריה',c.name);if(name?.trim())await updateDoc(doc(cloud,'categories',id),{name:name.trim()})}if(action==='up'&&i>0){await updateDoc(doc(cloud,'categories',id),{order:i});await updateDoc(doc(cloud,'categories',cats[i-1].id),{order:i+1})}if(action==='down'&&i<cats.length-1){await updateDoc(doc(cloud,'categories',id),{order:i+2});await updateDoc(doc(cloud,'categories',cats[i+1].id),{order:i+1})}if(action==='delete'){const p=await getDocs(query(collection(cloud,'photos'),where('category','==',id),limit(1)));if(!p.empty)return alert('יש תמונות בקטגוריה. העבר או מחק אותן לפני מחיקת הקטגוריה.');if(confirm(`למחוק את הקטגוריה ${c.name}?`))await deleteDoc(doc(cloud,'categories',id))}await loadCategories();renderCategoryManager();renderCategories()}
 addCategory.onclick=async()=>{const name=newCategoryName.value.trim();if(!name)return alert('כתוב שם לקטגוריה');const id='custom-'+Date.now();await setDoc(doc(cloud,'categories',id),{name,order:cats.length+1,createdAt:serverTimestamp()});newCategoryName.value='';await loadCategories();renderCategoryManager();renderCategories()};
-onAuthStateChanged(auth,async user=>{const email=(user?.email||'').toLowerCase();if(!user){currentUser=null;profileEmail.textContent='';mainMenu.classList.remove('open');profileMenu.classList.remove('open');authGate.classList.remove('hidden');selectPhotosBtn.hidden=true;show('home');return}try{if(adminEmails.includes(email))currentRole='admin';else{const access=await getDoc(doc(cloud,'allowedUsers',email));if(!access.exists()||!access.data().active)throw new Error('denied');currentRole=access.data().role||'viewer'}currentUser=user;authGate.classList.add('hidden');profileEmail.textContent=email;manageUsersBtn.hidden=currentRole!=='admin';manageCategoriesBtn.hidden=currentRole!=='admin';selectPhotosBtn.hidden=currentRole==='viewer';document.querySelector('.upload').style.display=currentRole==='viewer'?'none':'block';cats=readCachedCats();renderCategories();loadCategories().then(()=>renderCategories()).catch(()=>{/* הקטגוריות השמורות כבר מוצגות */})}catch(e){authError.textContent='החשבון הזה אינו מורשה להיכנס.';await signOut(auth)}});
+onAuthStateChanged(auth,async user=>{const email=(user?.email||'').toLowerCase();if(!user){currentUser=null;profileEmail.textContent='';mainMenu.classList.remove('open');profileMenu.classList.remove('open');authGate.classList.remove('hidden');selectPhotosBtn.hidden=true;show('home');return}try{if(adminEmails.includes(email))currentRole='admin';else{const access=await getDoc(doc(cloud,'allowedUsers',email));if(!access.exists()||!access.data().active)throw new Error('denied');currentRole=access.data().role||'viewer'}currentUser=user;authGate.classList.add('hidden');profileEmail.textContent=email;manageUsersBtn.hidden=currentRole!=='admin';manageCategoriesBtn.hidden=currentRole!=='admin';selectPhotosBtn.hidden=currentRole==='viewer';document.querySelector('.upload').style.display=currentRole==='viewer'?'none':'block';cats=readCachedCats();renderCategories(false);loadCategories().catch(()=>{}).then(()=>renderCategories())}catch(e){authError.textContent='החשבון הזה אינו מורשה להיכנס.';await signOut(auth)}});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
