@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#7650ad">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./dubis-icon-d.png" type="image/png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>דובי'ס נגרות אישית</title>
+  <style>
+    :root{--purple:#7650ad;--blue:#6988bc;--turquoise:#62c4c0;--cream:#f7f7f2;--ink:#414155;--muted:#7b7d87;--white:#fff}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans Hebrew",sans-serif}button{font:inherit}
+    .app{min-height:100dvh;max-width:540px;margin:auto;background:#fbfaf7;box-shadow:0 0 30px #0001}.screen{display:none;min-height:100dvh;padding-bottom:90px}.screen.active{display:block}
+    .hero{min-height:100dvh;display:grid;place-content:center;text-align:center;padding:34px;color:#4d4770;background:radial-gradient(circle at 72% 18%,#fff 0,#f8f8f3 38%,#edeaf4 100%);position:relative;overflow:hidden}.hero::before,.hero::after{content:"";position:absolute;border-radius:45%;opacity:.18}.hero::before{width:330px;height:330px;background:var(--turquoise);top:-120px;right:-135px}.hero::after{width:300px;height:300px;background:var(--purple);bottom:-135px;left:-120px}
+    .mark{width:112px;height:112px;margin:0 auto 22px;border:3px solid transparent;background:linear-gradient(#fafaf6,#fafaf6) padding-box,linear-gradient(135deg,var(--purple),var(--turquoise)) border-box;border-radius:28px;display:grid;place-content:center;font-size:52px;box-shadow:0 12px 30px #7650ad26;position:relative;z-index:1}
+    h1{font-size:38px;margin:0 0 8px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--turquoise));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:1}.tag{color:#77768b;font-size:17px;margin-bottom:38px;position:relative;z-index:1}.primary{border:0;border-radius:14px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--turquoise));color:#fff;padding:15px 32px;font-weight:700;font-size:18px;box-shadow:0 9px 24px #7650ad3b;position:relative;z-index:1}
+    header{position:sticky;top:0;z-index:5;background:#fffdf9f5;color:var(--ink);padding:10px 18px 13px;backdrop-filter:blur(12px);border-bottom:1px solid #e7e1e9}.header-top{direction:ltr;display:grid;grid-template-columns:46px 1fr 46px;align-items:center}.header-logo{width:min(215px,58vw);height:68px;object-fit:contain;justify-self:center}.header-icon{width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--purple);display:grid;place-content:center}.menu-lines{font-size:35px;line-height:1;font-weight:300}.header-icon svg{width:35px;height:35px;stroke:currentColor;fill:none;stroke-width:1.7}.screen-heading{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin-top:2px}.screen-heading h2{margin:0;font-size:25px}.heading-dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--turquoise));box-shadow:0 0 0 5px #62c4c014}.gallery-heading{justify-content:space-between}.gallery-title-wrap{display:flex;align-items:center;gap:9px}.back{border:1px solid #ddd5e6;background:white;color:var(--purple);border-radius:12px;width:40px;height:40px;font-size:25px}.gallery-toolbar{display:flex;justify-content:flex-start;margin-top:8px}
+    main{padding:20px}.intro{margin:0 0 18px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{min-height:165px;border:0;border-radius:20px;padding:0;overflow:hidden;color:white;text-align:right;position:relative;box-shadow:0 9px 24px #35303f24;background:#666 center/cover no-repeat;transition:transform .18s}.card:active{transform:scale(.98)}.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#00000005 30%,#17131edb 100%)}.card strong{position:absolute;z-index:1;bottom:15px;right:14px;left:10px;font-size:18px;text-shadow:0 2px 8px #000}.count{display:block;font-size:12px;font-weight:400;color:#fff;margin-top:3px}
+    .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}.photo{aspect-ratio:1;border:0;border-radius:14px;overflow:hidden;padding:0;background:#ddd;position:relative}.photo img{width:100%;height:100%;object-fit:cover}.photo span{position:absolute;inset:auto 0 0;padding:20px 9px 8px;color:white;background:linear-gradient(transparent,#000b);text-align:right;font-size:13px}.photo.selected::after{content:"✓";position:absolute;z-index:4;inset:0;border:5px solid var(--turquoise);border-radius:14px;background:#7650ad33;color:#fff;font-size:34px;font-weight:bold;display:grid;place-content:center;text-shadow:0 2px 8px #000;pointer-events:none}.photo-select{position:absolute;z-index:5;top:8px;right:8px;width:30px;height:30px;border:2px solid #fff;border-radius:50%;background:#0005;color:#fff;font-size:18px;display:grid;place-content:center}.photo.selected .photo-select{background:var(--turquoise)}
+    .empty{grid-column:1/-1;padding:60px 15px;text-align:center;color:var(--muted)}.upload{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:6;border:0;border-radius:30px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--turquoise));color:white;padding:14px 23px;font-weight:bold;box-shadow:0 8px 24px #7650ad4a;white-space:nowrap}.upload input{display:none}
+    .viewer{position:fixed;z-index:20;inset:0;background:#08100eeF;display:none;align-items:center;justify-content:center;touch-action:none;overflow:hidden}.viewer.open{display:flex}.viewer img{max-width:100%;max-height:88%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none}.close{position:absolute;z-index:4;top:18px;left:18px;border:0;background:#fff2;color:white;border-radius:50%;width:44px;height:44px;font-size:28px}.viewer-title{position:absolute;z-index:3;bottom:20px;color:white;background:#0008;padding:9px 18px;border-radius:20px}.viewer-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;background:#ffffff2b;color:#fff;border-radius:50%;width:50px;height:50px;font-size:36px;display:grid;place-content:center}.viewer-prev{right:12px}.viewer-next{left:12px}.viewer-nav:disabled{opacity:.2}.viewer.zoomed .viewer-nav,.viewer.zoomed .viewer-title{opacity:0;pointer-events:none}
+    .note{font-size:12px;text-align:center;color:#81908a;margin-top:22px}.brand-logo{width:min(430px,92vw);height:auto;display:block;margin:0 auto 28px;position:relative;z-index:1}.tools{display:flex;gap:6px}.tool{border:1px solid #ded7e8;background:white;color:#66548f;border-radius:10px;padding:8px 9px;font-size:12px}.search{width:100%;border:1px solid #dcd8e8;border-radius:16px;padding:14px 16px;margin:0 0 18px;background:#fff;box-shadow:0 5px 16px #7650ad12}.search:focus{outline:2px solid #62c4c066;border-color:#7650ad}.search-title{margin:8px 0 12px;font-size:16px}.photo{display:block}.photo-edit{position:absolute;z-index:3;top:7px;left:7px;border:0;border-radius:50%;width:36px;height:36px;background:#fff;color:#6c54a8;box-shadow:0 3px 12px #0004;font-size:17px}.share-bar{position:fixed;z-index:18;bottom:15px;left:50%;transform:translateX(-50%);width:min(500px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-radius:18px;box-shadow:0 10px 30px #35294955}.share-bar[hidden]{display:none}.share-count{flex:1;text-align:center;font-weight:bold;color:#625586}.share-bar button{border:0;border-radius:12px;padding:12px 15px;font-weight:bold}.share-send{background:linear-gradient(90deg,var(--purple),var(--turquoise));color:white}.share-cancel{background:#efedf4;color:#5f5673}.modal{position:fixed;z-index:70;inset:0;background:#292538aa;display:none;place-items:center;padding:18px}.modal.open{display:grid}.modal-card{background:#fff;border-radius:22px;width:min(420px,100%);padding:22px;box-shadow:0 20px 50px #0004}.modal-card h3{margin:0 0 18px}.field{display:block;margin:12px 0;color:#61616f;font-size:13px}.field input,.field select{display:block;width:100%;margin-top:6px;border:1px solid #d8d5e2;border-radius:10px;padding:12px;background:white}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.actions button{border:0;border-radius:11px;padding:11px 15px}.save{background:linear-gradient(90deg,var(--purple),var(--turquoise));color:#fff}.danger{background:#fde9e8;color:#a52b24}.secondary{background:#efedf4;color:#5f5673}.users,.category-list{max-height:280px;overflow:auto;margin:12px 0}.user-row,.category-row{display:flex;align-items:center;gap:7px;border-bottom:1px solid #eee;padding:9px 0}.user-row span,.category-row span{flex:1;font-size:13px}.user-row button,.category-row button{border:0;background:#efedf4;color:#66548f;border-radius:8px;padding:6px 8px}.user-row button{background:#fde9e8;color:#a52b24}@media(min-width:700px){body{padding:25px}.app,.screen{min-height:calc(100dvh - 50px);border-radius:24px;overflow:hidden}.hero{min-height:calc(100dvh - 50px)}}
+    .auth-gate{position:fixed;z-index:50;inset:0;background:linear-gradient(145deg,#f9f8f3,#eeeaf6);display:grid;place-content:center;text-align:center;padding:30px}.auth-gate.hidden{display:none}.auth-box{background:white;border-radius:24px;padding:32px 25px;box-shadow:0 16px 45px #7650ad26;max-width:390px}.auth-box h2{margin:15px 0 8px}.auth-box p{color:var(--muted);line-height:1.5}.google{border:1px solid #ddd;border-radius:12px;background:white;padding:13px 22px;font-weight:bold;color:#3c4043;box-shadow:0 3px 10px #0001}.auth-error{color:#b3261e;font-size:13px;margin-top:14px}.floating-panel{position:fixed;z-index:40;top:72px;width:190px;background:#fff;border:1px solid #e2ddeb;border-radius:17px;padding:10px;box-shadow:0 14px 40px #30263b33;display:none}.floating-panel.open{display:grid;gap:8px}.main-menu{left:max(12px,calc(50% - 258px))}.profile-panel{right:max(12px,calc(50% - 258px));text-align:center}.floating-panel button{border:0;border-radius:11px;background:#f2eff6;color:#5f527d;padding:12px;font-weight:bold}.profile-email{direction:ltr;font-size:12px;color:#777;overflow-wrap:anywhere;padding:6px}.userbar{background:linear-gradient(90deg,var(--purple),var(--turquoise))!important;color:white!important}.saving{position:fixed;z-index:60;inset:0;background:#ffffffdc;display:none;place-content:center;text-align:center;color:#625586;font-weight:bold}.saving.open{display:grid}
+  </style>
+</head>
+<body><div class="app">
+  <section id="home" class="screen active"><div class="hero"><img class="brand-logo" src="./dubis-logo-transparent.png" alt="דובי׳ס נגרות אישית"><div class="tag">נגרות אישית • תכנון • ביצוע</div><button class="primary" onclick="showCatalog()">לצפייה בקטלוג</button></div></section>
+  <section id="catalog" class="screen"><header><div class="header-top"><button class="header-icon menuToggle" aria-label="פתיחת תפריט"><span class="menu-lines">☰</span></button><img class="header-logo" src="./dubis-logo-transparent.png" alt="דובי׳ס"><button class="header-icon profileToggle" aria-label="פרטי משתמש"><svg viewBox="0 0 32 32"><circle cx="16" cy="10.5" r="5.3"/><path d="M6.5 27c.8-6 4.2-9 9.5-9s8.7 3 9.5 9"/><circle cx="16" cy="16" r="14"/></svg></button></div><div class="screen-heading"><h2>קטלוג עבודות</h2><span class="heading-dot"></span></div></header><main><input id="searchInput" class="search" type="search" placeholder="חיפוש לפי שם התמונה…"><section id="searchSection" hidden><h3 class="search-title">תוצאות חיפוש</h3><div id="searchResults" class="gallery"></div></section><div id="categorySection"><p class="intro">בחרו קטגוריה לצפייה בעבודות</p><div id="categories" class="grid"></div><p class="note">אפשר להוסיף ולשמור תמונות בכל קטגוריה</p></div></main></section>
+  <section id="galleryScreen" class="screen"><header><div class="header-top"><button class="header-icon menuToggle" aria-label="פתיחת תפריט"><span class="menu-lines">☰</span></button><img class="header-logo" src="./dubis-logo-transparent.png" alt="דובי׳ס"><button class="header-icon profileToggle" aria-label="פרטי משתמש"><svg viewBox="0 0 32 32"><circle cx="16" cy="10.5" r="5.3"/><path d="M6.5 27c.8-6 4.2-9 9.5-9s8.7 3 9.5 9"/><circle cx="16" cy="16" r="14"/></svg></button></div><div class="screen-heading gallery-heading"><div class="gallery-title-wrap"><h2 id="galleryTitle"></h2><span class="heading-dot"></span></div><button class="back" onclick="showCatalog()">‹</button></div><div class="gallery-toolbar"><button id="selectPhotosBtn" class="tool" hidden>בחירת תמונות</button></div></header><main><div id="gallery" class="gallery"></div></main><label class="upload">＋ הוספת תמונות<input id="fileInput" type="file" accept="image/*" multiple></label></section>
+</div>
+<div id="viewer" class="viewer" onclick="if(event.target===this)closeViewer()"><button class="close" onclick="closeViewer()">×</button><button id="viewerPrev" class="viewer-nav viewer-prev" aria-label="התמונה הקודמת">›</button><img id="viewerImg" alt=""><button id="viewerNext" class="viewer-nav viewer-next" aria-label="התמונה הבאה">‹</button><div id="viewerTitle" class="viewer-title"></div></div>
+<div id="authGate" class="auth-gate"><div class="auth-box"><img src="./dubis-logo-transparent.png" alt="דובי׳ס" style="width:100%"><p>הקטלוג פרטי. הכניסה למשתמשים מאושרים בלבד.</p><button id="googleLogin" class="google">כניסה באמצעות Google</button><div id="authError" class="auth-error"></div></div></div>
+<div id="mainMenu" class="floating-panel main-menu"><button id="manageCategoriesBtn" hidden>ניהול קטגוריות</button><button id="manageUsersBtn" hidden>ניהול משתמשים</button><button onclick="showHome()">דף הבית</button></div><div id="profileMenu" class="floating-panel profile-panel"><div id="profileEmail" class="profile-email"></div><button id="userbar" class="userbar">יציאה</button></div><div id="saving" class="saving">שומר את התמונות…</div>
+<div id="shareBar" class="share-bar" hidden><button id="cancelSelection" class="share-cancel">ביטול</button><span id="shareCount" class="share-count">0 תמונות נבחרו</span><button id="shareSelected" class="share-send">שליחה</button></div>
+<div id="editModal" class="modal"><div class="modal-card"><h3>עריכת תמונה</h3><label class="field">שם התמונה<input id="editTitle"></label><label class="field">קטגוריה<select id="editCategory"></select></label><div class="actions"><button id="saveEdit" class="save">שמירת שינויים</button><button id="rotatePhoto" class="secondary">↻ סיבוב</button><button id="deletePhoto" class="danger">מחיקת תמונה</button><button id="closeEdit" class="secondary">ביטול</button></div></div></div>
+<div id="usersModal" class="modal"><div class="modal-card"><h3>ניהול משתמשים</h3><div id="usersList" class="users"></div><label class="field">כתובת Gmail<input id="newUserEmail" type="email" dir="ltr"></label><label class="field">הרשאה<select id="newUserRole"><option value="viewer">צפייה בלבד</option><option value="editor">צפייה ועריכת תמונות</option></select></label><div class="actions"><button id="addUser" class="save">הוספת משתמש</button><button id="closeUsers" class="secondary">סגירה</button></div></div></div>
+<div id="categoriesModal" class="modal"><div class="modal-card"><h3>ניהול קטגוריות</h3><div id="categoryList" class="category-list"></div><label class="field">שם קטגוריה חדשה<input id="newCategoryName"></label><div class="actions"><button id="addCategory" class="save">הוספת קטגוריה</button><button id="closeCategories" class="secondary">סגירה</button></div></div></div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, getDocsFromCache, getDoc, getCountFromServer, setDoc, updateDoc, deleteDoc, doc, query, where, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
+
+const firebaseConfig={apiKey:'AIzaSyB-Qs4S_UaZ5MKyC_-iVcRQ5_CxHOD65dM',authDomain:'dubis-carpentry.firebaseapp.com',projectId:'dubis-carpentry',storageBucket:'dubis-carpentry.firebasestorage.app',messagingSenderId:'223449530915',appId:'1:223449530915:web:83f1999e2cbd94fede2796'};
+const firebaseApp=initializeApp(firebaseConfig),auth=getAuth(firebaseApp),cloud=initializeFirestore(firebaseApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const defaultCats=[
+ {id:'kitchens',name:'מטבחים',order:1,coverPosition:0},
+ {id:'closets',name:'ארונות',order:2,coverPosition:1},
+ {id:'bedrooms',name:'חדרי שינה',order:3,coverPosition:2},
+ {id:'kids',name:'חדרי ילדים',order:4,coverPosition:3},
+ {id:'tv',name:'מזנונים',order:5,coverPosition:4},
+ {id:'libraries',name:'ספריות ופינות עבודה',order:6,coverPosition:5},
+ {id:'bath',name:'חדרי רחצה',order:7,coverPosition:6}
+];
+function readCachedCats(){try{const saved=JSON.parse(localStorage.getItem('dubis-categories')||'null');if(Array.isArray(saved)&&saved.some(c=>c?.id&&c?.name))return saved}catch(e){}return [...defaultCats]}
+let cats=readCachedCats();
+let current=null,currentUser=null,currentRole='viewer',selectedPhoto=null,viewerItems=[],viewerIndex=0,viewerTouchX=0,selectionMode=false,viewerScale=1,viewerX=0,viewerY=0,viewerStartX=0,viewerStartY=0,viewerStartDistance=0,viewerStartScale=1,viewerDragging=false,viewerPinching=false;
+const selectedPhotos=new Map();
+const galleryMemory=new Map();
+const adminEmails=['4122615@gmail.com','y058388140@gmail.com'];
+const byId=id=>document.getElementById(id);const home=byId('home'),catalog=byId('catalog'),galleryScreen=byId('galleryScreen'),categories=byId('categories'),gallery=byId('gallery'),galleryTitle=byId('galleryTitle'),fileInput=byId('fileInput'),viewer=byId('viewer'),viewerImg=byId('viewerImg'),viewerTitle=byId('viewerTitle'),authGate=byId('authGate'),authError=byId('authError'),userbar=byId('userbar'),mainMenu=byId('mainMenu'),profileMenu=byId('profileMenu'),profileEmail=byId('profileEmail'),manageUsersBtn=byId('manageUsersBtn'),manageCategoriesBtn=byId('manageCategoriesBtn'),searchInput=byId('searchInput'),searchSection=byId('searchSection'),searchResults=byId('searchResults'),categorySection=byId('categorySection'),editModal=byId('editModal'),editTitle=byId('editTitle'),editCategory=byId('editCategory'),saveEdit=byId('saveEdit'),rotatePhoto=byId('rotatePhoto'),deletePhoto=byId('deletePhoto'),closeEdit=byId('closeEdit'),usersModal=byId('usersModal'),usersList=byId('usersList'),newUserEmail=byId('newUserEmail'),newUserRole=byId('newUserRole'),addUser=byId('addUser'),closeUsers=byId('closeUsers'),categoriesModal=byId('categoriesModal'),categoryList=byId('categoryList'),newCategoryName=byId('newCategoryName'),addCategory=byId('addCategory'),closeCategories=byId('closeCategories'),selectPhotosBtn=byId('selectPhotosBtn'),shareBar=byId('shareBar'),shareCount=byId('shareCount'),shareSelected=byId('shareSelected'),cancelSelection=byId('cancelSelection');
+document.querySelectorAll('.menuToggle').forEach(b=>b.onclick=e=>{e.stopPropagation();profileMenu.classList.remove('open');mainMenu.classList.toggle('open')});
+document.querySelectorAll('.profileToggle').forEach(b=>b.onclick=e=>{e.stopPropagation();mainMenu.classList.remove('open');profileMenu.classList.toggle('open')});
+document.addEventListener('click',e=>{if(!e.target.closest('.floating-panel')&&!e.target.closest('.menuToggle')&&!e.target.closest('.profileToggle')){mainMenu.classList.remove('open');profileMenu.classList.remove('open')}});
+const screens=[home,catalog,galleryScreen];
+function show(id){screens.forEach(x=>x.classList.toggle('active',x.id===id));scrollTo(0,0)}
+window.showHome=()=>show('home');window.showCatalog=()=>{renderCategories();show('catalog')};
+async function loadCategories(){
+ let snap=await getDocs(collection(cloud,'categories'));
+ if(currentRole==='admin'){
+  const existing=new Set(snap.docs.map(d=>d.id));
+  const missing=defaultCats.filter(c=>!existing.has(c.id));
+  if(missing.length){
+   await Promise.all(missing.map(c=>setDoc(doc(cloud,'categories',c.id),c)));
+   snap=await getDocs(collection(cloud,'categories'));
+  }
+ }
+ const unique=new Map();
+ for(const d of snap.docs){const data=d.data(),effectiveId=data.id||d.id,item={...data,id:effectiveId,_canonical:d.id===effectiveId};const old=unique.get(effectiveId);if(!old||item._canonical)unique.set(effectiveId,item)}
+ cats=[...unique.values()].map(({_canonical,...c})=>c).filter(c=>c.name).sort((a,b)=>(a.order||999)-(b.order||999));
+ if(!cats.length)cats=[...defaultCats];
+ try{localStorage.setItem('dubis-categories',JSON.stringify(cats))}catch(e){}
+}
+async function renderCategories(refresh=true){
+ categories.innerHTML='';
+ const jobs=cats.map(c=>{
+  const defaultPosition=defaultCats.find(x=>x.id===c.id)?.coverPosition,b=document.createElement('button');
+  b.className='card';
+  let cached=null;try{cached=JSON.parse(localStorage.getItem('dubis-cat-'+c.id)||'null')}catch(e){}
+  if(cached?.thumb){b.style.backgroundImage=`url("${cached.thumb}")`;b.style.backgroundSize='cover';b.style.backgroundPosition='center'}else if(Number.isInteger(defaultPosition)){b.style.backgroundImage='url("./category-covers.jpg")';b.style.backgroundSize='700% 100%';b.style.backgroundPosition=`${defaultPosition*100/6}% center`}else b.style.backgroundImage='linear-gradient(135deg,#7650ad,#62c4c0)';
+  b.innerHTML=`<strong>${c.name}<span class="count">${cached?.count>=0?(cached.count?cached.count+' תמונות':'עדיין אין תמונות'):'טוען…'}</span></strong>`;b.onclick=()=>openCategory(c);categories.appendChild(b);
+  if(!refresh||(cached?.savedAt&&Date.now()-cached.savedAt<600000))return Promise.resolve();
+  return (async()=>{try{const q=query(collection(cloud,'photos'),where('category','==',c.id)),[countSnap,coverSnap]=await Promise.all([getCountFromServer(q),getDocs(query(collection(cloud,'photos'),where('category','==',c.id),limit(1)))]),n=countSnap.data().count,cover=coverSnap.docs[0]?.data();b.querySelector('.count').textContent=n?n+' תמונות':'עדיין אין תמונות';const saved={count:n,thumb:cached?.thumb||'',savedAt:Date.now()};if(cover?.imageData){saved.thumb=await makeThumb(cover.imageData);b.style.backgroundImage=`url("${saved.thumb}")`;b.style.backgroundSize='cover';b.style.backgroundPosition='center'}localStorage.setItem('dubis-cat-'+c.id,JSON.stringify(saved))}catch(e){if(!cached)b.querySelector('.count').textContent='לחץ לצפייה'}})();
+ });
+ await Promise.allSettled(jobs);
+}
+function openCategory(c){current=c;galleryTitle.textContent=c.name;show('galleryScreen');renderGallery()}
+async function makeThumb(source){return new Promise(resolve=>{const img=new Image();img.onload=()=>{const size=360,r=Math.min(size/img.width,size/img.height),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement('canvas');c.width=size;c.height=size;const x=c.getContext('2d');x.fillStyle='#ddd';x.fillRect(0,0,size,size);x.drawImage(img,(size-w)/2,(size-h)/2,w,h);resolve(c.toDataURL('image/jpeg',.55))};img.onerror=()=>resolve('');img.src=source})}
+async function getPhotos(cat,cacheOnly=false){const q=query(collection(cloud,'photos'),where('category','==',cat)),snap=cacheOnly?await getDocsFromCache(q):await getDocs(q);return snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.imageData).sort((a,b)=>(b.created||0)-(a.created||0))}
+function paintGallery(items){gallery.innerHTML='';if(!items.length){gallery.innerHTML='<div class="empty"><div style="font-size:48px">📷</div><h3>עוד אין תמונות בקטגוריה</h3><p>לחצו למטה על „הוספת תמונות”</p></div>';return}items.forEach((p,i)=>{const box=document.createElement('div');box.className='photo'+(selectedPhotos.has(p.id)?' selected':'');box.innerHTML=`<img src="${p.imageData}" loading="lazy" decoding="async" alt="${p.title||''}"><span>${p.title||''}</span>${selectionMode?`<button class="photo-select">${selectedPhotos.has(p.id)?'✓':''}</button>`:(currentRole!=='viewer'?'<button class="photo-edit">✎</button>':'')}`;const choose=()=>selectionMode?toggleSelected(p,box):openViewer(items,i);box.querySelector('img').onclick=choose;box.querySelector('span').onclick=choose;box.querySelector('.photo-select')?.addEventListener('click',e=>{e.stopPropagation();toggleSelected(p,box)});box.querySelector('.photo-edit')?.addEventListener('click',()=>openEdit(p));gallery.appendChild(box)})}
+let galleryRequest=0;
+async function renderGallery(){
+ const catId=current.id,request=++galleryRequest;
+ const isCurrent=()=>request===galleryRequest&&current?.id===catId&&galleryScreen.classList.contains('active');
+ let shown=galleryMemory.get(catId);
+ if(shown)paintGallery(shown);
+ else gallery.innerHTML='<div class="empty">טוען תמונות…</div>';
+ // Start the network request while reading the local cache.
+ const fresh=getPhotos(catId).then(items=>({items}),()=>({items:null}));
+ if(!shown){
+  const cached=await getPhotos(catId,true).catch(()=>[]);
+  if(!isCurrent())return;
+  if(cached.length){
+   shown=cached;
+   galleryMemory.set(catId,cached);
+   paintGallery(cached);
+  }
+ }
+ const {items}=await fresh;
+ if(!isCurrent())return;
+ if(!items){
+  if(!shown)gallery.innerHTML='<div class="empty">לא ניתן לטעון תמונות. נסה לרענן.</div>';
+  return;
+ }
+ galleryMemory.set(catId,items);
+ if(!shown||shown.length!==items.length||items.some((item,i)=>
+  item.id!==shown[i].id||item.title!==shown[i].title||item.imageData!==shown[i].imageData
+ ))paintGallery(items);
+}
+function repaintForSelection(){
+ const items=galleryMemory.get(current?.id);
+ if(items&&galleryScreen.classList.contains('active'))paintGallery(items);
+}
+function updateSelectionUI(){shareBar.hidden=!selectionMode;shareCount.textContent=selectedPhotos.size+' תמונות נבחרו';selectPhotosBtn.textContent=selectionMode?'סיום בחירה':'בחירת תמונות';document.querySelector('.upload').style.display=selectionMode||currentRole==='viewer'?'none':'block'}
+function toggleSelected(p,box){if(!selectedPhotos.has(p.id)&&selectedPhotos.size>=20)return alert('אפשר לבחור עד 20 תמונות בכל שליחה.');if(selectedPhotos.has(p.id))selectedPhotos.delete(p.id);else selectedPhotos.set(p.id,p);box.classList.toggle('selected',selectedPhotos.has(p.id));const mark=box.querySelector('.photo-select');if(mark)mark.textContent=selectedPhotos.has(p.id)?'✓':'';updateSelectionUI()}
+selectPhotosBtn.onclick=()=>{selectionMode=!selectionMode;if(!selectionMode)selectedPhotos.clear();updateSelectionUI();repaintForSelection()};
+cancelSelection.onclick=()=>{selectionMode=false;selectedPhotos.clear();updateSelectionUI();repaintForSelection()};
+function safeFileName(name,index){return ((name||'תמונה-'+(index+1)).replace(/[\\/:*?"<>|]/g,'-').trim()||'תמונה-'+(index+1))+'.jpg'}
+shareSelected.onclick=async()=>{if(!selectedPhotos.size)return alert('בחר לפחות תמונה אחת.');const old=shareSelected.textContent;shareSelected.disabled=true;shareSelected.textContent='מכין…';try{const files=[];let i=0;for(const p of selectedPhotos.values()){const blob=await (await fetch(p.imageData)).blob();files.push(new File([blob],safeFileName(p.title,i++),{type:'image/jpeg'}))}if(navigator.share&&(!navigator.canShare||navigator.canShare({files})))await navigator.share({title:'תמונות עבודות נגרות',text:'דובי׳ס נגרות אישית',files});else{files.forEach((file,n)=>{setTimeout(()=>{const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},n*250)});alert('המכשיר אינו תומך בשיתוף ישיר. התמונות הורדו ואפשר לצרף אותן להודעה.')} }catch(e){if(e.name!=='AbortError')alert('לא ניתן לשתף את התמונות במכשיר הזה. נסה לבחור פחות תמונות.')}finally{shareSelected.disabled=false;shareSelected.textContent=old}};
+function compress(file){return new Promise((ok,bad)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let w=img.width,h=img.height,max=1100;if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.68))};img.onerror=()=>{URL.revokeObjectURL(url);bad(new Error("image decode failed"))};img.src=url})}
+fileInput.onchange=async e=>{
+ const files=Array.from(e.target.files);
+ e.target.value='';
+ if(!files.length||!current||!currentUser||currentRole==='viewer')return;
+ const category=current.id,owner=currentUser.email;
+ const suggested=files[0].name.replace(/\.[^.]+$/,'');
+ const entered=prompt(files.length===1?'מה שם התמונה?':'שם משותף ל־'+files.length+' התמונות',suggested);
+ if(entered===null)return;
+ const title=entered.trim()||suggested;
+ const saving=byId('saving');
+ saving.classList.add('open');
+ fileInput.disabled=true;
+ let saved=0;
+ try{
+  for(const file of files){
+   try{
+    const imageData=await compress(file);
+    if(imageData.length>900000)throw new Error('large');
+    await addDoc(collection(cloud,'photos'),{
+     category,title,imageData,created:Date.now(),createdAt:serverTimestamp(),owner
+    });
+    saved++;
+   }catch(error){
+    console.warn('Photo upload failed',error);
+   }
+  }
+  if(saved){
+   galleryMemory.delete(category);
+   localStorage.removeItem('dubis-cat-'+category);
+   if(current?.id===category&&galleryScreen.classList.contains('active'))await renderGallery();
+   renderCategories();
+  }
+  if(saved<files.length)alert('נשמרו '+saved+' מתוך '+files.length+' תמונות. יש לבחור שוב את התמונות שלא נשמרו.');
+ }finally{
+  fileInput.disabled=false;
+  saving.classList.remove('open');
+ }
+};
+
+function applyViewerTransform(){viewerImg.style.transform=`translate3d(${viewerX}px,${viewerY}px,0) scale(${viewerScale})`;viewer.classList.toggle('zoomed',viewerScale>1.01)}
+function resetViewerZoom(){viewerScale=1;viewerX=0;viewerY=0;viewerDragging=false;viewerPinching=false;applyViewerTransform()}
+function openViewer(items,index=0){viewerItems=items;viewerIndex=index;resetViewerZoom();showViewerPhoto();viewer.classList.add('open')}
+function showViewerPhoto(){const p=viewerItems[viewerIndex];if(!p)return;resetViewerZoom();viewerImg.src=p.imageData;viewerTitle.textContent=p.title||'';byId('viewerPrev').disabled=viewerItems.length<2;byId('viewerNext').disabled=viewerItems.length<2}
+function moveViewer(step){if(viewerScale>1.01||viewerItems.length<2)return;viewerIndex=(viewerIndex+step+viewerItems.length)%viewerItems.length;showViewerPhoto()}
+byId('viewerPrev').onclick=e=>{e.stopPropagation();moveViewer(-1)};byId('viewerNext').onclick=e=>{e.stopPropagation();moveViewer(1)};
+const touchDistance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+viewer.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;if(e.touches.length===2){viewerPinching=true;viewerDragging=false;viewerStartDistance=touchDistance(e.touches);viewerStartScale=viewerScale}else if(e.touches.length===1){viewerTouchX=e.touches[0].clientX;viewerStartX=e.touches[0].clientX-viewerX;viewerStartY=e.touches[0].clientY-viewerY;viewerDragging=viewerScale>1.01}},{passive:true});
+viewer.addEventListener('touchmove',e=>{if(e.target.closest('button'))return;if(e.touches.length===2&&viewerStartDistance){e.preventDefault();viewerPinching=true;viewerScale=Math.min(5,Math.max(1,viewerStartScale*touchDistance(e.touches)/viewerStartDistance));if(viewerScale===1){viewerX=0;viewerY=0}applyViewerTransform()}else if(e.touches.length===1&&viewerScale>1.01){e.preventDefault();viewerDragging=true;viewerX=e.touches[0].clientX-viewerStartX;viewerY=e.touches[0].clientY-viewerStartY;applyViewerTransform()}},{passive:false});
+viewer.addEventListener('touchend',e=>{if(e.target.closest('button'))return;if(viewerScale<=1.01){viewerScale=1;viewerX=0;viewerY=0;applyViewerTransform();if(!viewerPinching&&e.changedTouches[0]){const dx=e.changedTouches[0].clientX-viewerTouchX;if(Math.abs(dx)>45)moveViewer(dx<0?1:-1)}}if(e.touches.length<2)viewerPinching=false;if(!e.touches.length)viewerDragging=false},{passive:true});
+document.addEventListener('keydown',e=>{if(!viewer.classList.contains('open'))return;if(e.key==='Escape')closeViewer();if(e.key==='ArrowLeft')moveViewer(1);if(e.key==='ArrowRight')moveViewer(-1)});
+window.closeViewer=()=>{viewer.classList.remove('open');resetViewerZoom()};
+document.getElementById('googleLogin').onclick=async()=>{authError.textContent='';try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,provider)}catch(e){authError.textContent='הכניסה נכשלה. נסה שוב ובחר חשבון מאושר.'}};
+userbar.onclick=()=>{profileMenu.classList.remove('open');signOut(auth)};
+function openEdit(p){selectedPhoto=p;editTitle.value=p.title||'';editCategory.innerHTML=cats.map(c=>`<option value="${c.id}" ${c.id===p.category?'selected':''}>${c.name}</option>`).join('');editModal.classList.add('open')}
+closeEdit.onclick=()=>editModal.classList.remove('open');saveEdit.onclick=async()=>{const oldCategory=selectedPhoto.category,newCategory=editCategory.value;await updateDoc(doc(cloud,'photos',selectedPhoto.id),{title:editTitle.value.trim(),category:newCategory});galleryMemory.delete(oldCategory);galleryMemory.delete(newCategory);localStorage.removeItem('dubis-cat-'+oldCategory);localStorage.removeItem('dubis-cat-'+newCategory);editModal.classList.remove('open');renderGallery();renderCategories()};
+deletePhoto.onclick=async()=>{if(confirm('למחוק את התמונה לצמיתות?')){await deleteDoc(doc(cloud,'photos',selectedPhoto.id));galleryMemory.delete(selectedPhoto.category);localStorage.removeItem('dubis-cat-'+selectedPhoto.category);editModal.classList.remove('open');renderGallery();renderCategories()}};
+rotatePhoto.onclick=async()=>{const img=new Image();img.onload=async()=>{const c=document.createElement('canvas');c.width=img.height;c.height=img.width;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(Math.PI/2);x.drawImage(img,-img.width/2,-img.height/2);await updateDoc(doc(cloud,'photos',selectedPhoto.id),{imageData:c.toDataURL('image/jpeg',.68)});galleryMemory.delete(selectedPhoto.category);localStorage.removeItem('dubis-cat-'+selectedPhoto.category);editModal.classList.remove('open');renderGallery()};img.src=selectedPhoto.imageData};
+manageUsersBtn.onclick=async()=>{mainMenu.classList.remove('open');usersModal.classList.add('open');renderUsers()};closeUsers.onclick=()=>usersModal.classList.remove('open');
+let searchTimer;searchInput.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,250)};async function runSearch(){const term=searchInput.value.trim().toLowerCase();if(!term){searchSection.hidden=true;categorySection.hidden=false;return}searchSection.hidden=false;categorySection.hidden=true;searchResults.innerHTML='<div class="empty">מחפש…</div>';const snap=await getDocs(collection(cloud,'photos'));const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>(p.title||'').toLowerCase().includes(term));searchResults.innerHTML=items.length?'':'<div class="empty">לא נמצאו תמונות בשם הזה</div>';items.forEach((p,i)=>{const box=document.createElement('div');box.className='photo';box.innerHTML=`<img src="${p.imageData}" loading="lazy" decoding="async" alt="${p.title||''}"><span>${p.title||''}</span>${currentRole!=='viewer'?'<button class="photo-edit">✎</button>':''}`;box.querySelector('img').onclick=()=>openViewer(items,i);box.querySelector('span').onclick=()=>openViewer(items,i);box.querySelector('.photo-edit')?.addEventListener('click',()=>openEdit(p));searchResults.appendChild(box)})}
+async function renderUsers(){const snap=await getDocs(collection(cloud,'allowedUsers'));usersList.innerHTML=snap.docs.map(d=>`<div class="user-row"><span>${d.id}</span><small>${d.data().role==='editor'?'עורך':'צופה'}</small><button data-email="${d.id}">הסרה</button></div>`).join('')||'<p>אין משתמשים נוספים.</p>';usersList.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(confirm('להסיר את ההרשאה?')){await deleteDoc(doc(cloud,'allowedUsers',b.dataset.email));renderUsers()}})}
+addUser.onclick=async()=>{const email=newUserEmail.value.trim().toLowerCase();if(!email.includes('@'))return alert('הזן כתובת Gmail תקינה');await setDoc(doc(cloud,'allowedUsers',email),{email,role:newUserRole.value,active:true,addedAt:serverTimestamp()});newUserEmail.value='';renderUsers()};
+manageCategoriesBtn.onclick=async()=>{mainMenu.classList.remove('open');await loadCategories();renderCategories();renderCategoryManager();categoriesModal.classList.add('open')};closeCategories.onclick=()=>categoriesModal.classList.remove('open');
+function renderCategoryManager(){categoryList.innerHTML=cats.map((c,i)=>`<div class="category-row"><span>${c.name}</span><button data-action="up" data-id="${c.id}" ${i===0?'disabled':''}>↑</button><button data-action="down" data-id="${c.id}" ${i===cats.length-1?'disabled':''}>↓</button><button data-action="rename" data-id="${c.id}">שינוי שם</button><button data-action="delete" data-id="${c.id}">מחיקה</button></div>`).join('');categoryList.querySelectorAll('button').forEach(b=>b.onclick=()=>categoryAction(b.dataset.action,b.dataset.id))}
+async function categoryAction(action,id){const i=cats.findIndex(c=>c.id===id),c=cats[i];if(action==='rename'){const name=prompt('שם הקטגוריה',c.name);if(name?.trim())await updateDoc(doc(cloud,'categories',id),{name:name.trim()})}if(action==='up'&&i>0){await updateDoc(doc(cloud,'categories',id),{order:i});await updateDoc(doc(cloud,'categories',cats[i-1].id),{order:i+1})}if(action==='down'&&i<cats.length-1){await updateDoc(doc(cloud,'categories',id),{order:i+2});await updateDoc(doc(cloud,'categories',cats[i+1].id),{order:i+1})}if(action==='delete'){const p=await getDocs(query(collection(cloud,'photos'),where('category','==',id),limit(1)));if(!p.empty)return alert('יש תמונות בקטגוריה. העבר או מחק אותן לפני מחיקת הקטגוריה.');if(confirm(`למחוק את הקטגוריה ${c.name}?`))await deleteDoc(doc(cloud,'categories',id))}await loadCategories();renderCategoryManager();renderCategories()}
+addCategory.onclick=async()=>{const name=newCategoryName.value.trim();if(!name)return alert('כתוב שם לקטגוריה');const id='custom-'+Date.now();await setDoc(doc(cloud,'categories',id),{name,order:cats.length+1,createdAt:serverTimestamp()});newCategoryName.value='';await loadCategories();renderCategoryManager();renderCategories()};
+onAuthStateChanged(auth,async user=>{const email=(user?.email||'').toLowerCase();if(!user){currentUser=null;profileEmail.textContent='';mainMenu.classList.remove('open');profileMenu.classList.remove('open');authGate.classList.remove('hidden');selectPhotosBtn.hidden=true;show('home');return}try{if(adminEmails.includes(email))currentRole='admin';else{const access=await getDoc(doc(cloud,'allowedUsers',email));if(!access.exists()||!access.data().active)throw new Error('denied');currentRole=access.data().role||'viewer'}currentUser=user;authGate.classList.add('hidden');profileEmail.textContent=email;manageUsersBtn.hidden=currentRole!=='admin';manageCategoriesBtn.hidden=currentRole!=='admin';selectPhotosBtn.hidden=currentRole==='viewer';document.querySelector('.upload').style.display=currentRole==='viewer'?'none':'block';cats=readCachedCats();renderCategories(false);loadCategories().catch(()=>{}).then(()=>renderCategories())}catch(e){authError.textContent='החשבון הזה אינו מורשה להיכנס.';await signOut(auth)}});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
